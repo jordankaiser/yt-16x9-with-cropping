@@ -53,6 +53,37 @@
             border: none;
         }
 
+        /* Custom controls */
+        .custom-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+
+        .control-btn {
+            background: rgba(0, 0, 0, 0.7);
+            color: #fff;
+            border: 2px solid #fff;
+            border-radius: 4px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: scale(1.05);
+        }
+
+        .control-btn:active {
+            transform: scale(0.95);
+        }
+
         .info {
             color: #fff;
             text-align: center;
@@ -70,12 +101,11 @@
     <div class="video-container">
         <div class="aspect-ratio-box">
             <div class="iframe-wrapper">
-                <!-- YouTube embed - Replace VIDEO_ID with any YouTube video ID -->
-                <iframe 
-                    src="https://www.youtube.com/embed/2b2gJu-g3qE?autoplay=0&mute=0" 
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-                    allowfullscreen>
-                </iframe>
+                <div id="player"></div>
+            </div>
+            <div class="custom-controls">
+                <button id="playPauseBtn" class="control-btn">Pause</button>
+                <button id="muteBtn" class="control-btn">Unmute</button>
             </div>
         </div>
         <div class="info">
@@ -83,5 +113,75 @@
             <p>Original 16:9 YouTube video cropped to 4:3 aspect ratio</p>
         </div>
     </div>
+
+    <!-- YouTube IFrame API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    <script>
+        let player;
+        let isPlaying = true;  // Start playing (autoplay)
+        let isMuted = true;    // Start muted for autoplay
+
+        // This function creates an <iframe> (and YouTube player) after the API code downloads
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                videoId: '2b2gJu-g3qE',
+                playerVars: {
+                    'autoplay': 1,        // Enable autoplay
+                    'mute': 1,            // Mute by default (required for autoplay)
+                    'controls': 0,        // Hide YouTube controls
+                    'modestbranding': 1,  // Minimal YouTube branding
+                    'rel': 0,             // Don't show related videos
+                    'showinfo': 0,        // Hide video info
+                    'iv_load_policy': 3,  // Hide annotations
+                    'disablekb': 1        // Disable keyboard controls
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            // Player is ready
+            console.log('Player ready');
+            
+            // Set up event listeners once player is ready
+            // Play/Pause button
+            document.getElementById('playPauseBtn').addEventListener('click', function() {
+                if (isPlaying) {
+                    player.pauseVideo();
+                } else {
+                    player.playVideo();
+                }
+            });
+
+            // Mute/Unmute button
+            document.getElementById('muteBtn').addEventListener('click', function() {
+                const muteBtn = document.getElementById('muteBtn');
+                if (isMuted) {
+                    player.unMute();
+                    isMuted = false;
+                    muteBtn.textContent = 'Mute';
+                } else {
+                    player.mute();
+                    isMuted = true;
+                    muteBtn.textContent = 'Unmute';
+                }
+            });
+        }
+
+        function onPlayerStateChange(event) {
+            // Update button text based on player state
+            const playPauseBtn = document.getElementById('playPauseBtn');
+            if (event.data === YT.PlayerState.PLAYING) {
+                isPlaying = true;
+                playPauseBtn.textContent = 'Pause';
+            } else if (event.data === YT.PlayerState.PAUSED || event.data === YT.PlayerState.ENDED) {
+                isPlaying = false;
+                playPauseBtn.textContent = 'Play';
+            }
+        }
+    </script>
 </body>
 </html>
